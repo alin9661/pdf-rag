@@ -1,0 +1,28 @@
+version: '3.8'
+
+# Development docker-compose with hot reload
+services:
+  dspy-ragx-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dspy-ragx-api-dev
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - TESSERACT_CMD=/usr/bin/tesseract
+    volumes:
+      # Mount entire project for hot reload
+      - ./:/app
+      # Don't mount __pycache__
+      - /app/__pycache__
+    command: uvicorn app:app --host 0.0.0.0 --port 8000 --reload
+    restart: unless-stopped
+    networks:
+      - dspy-network
+
+networks:
+  dspy-network:
+    driver: bridge
