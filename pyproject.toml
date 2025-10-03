@@ -1,0 +1,29 @@
+[project]
+name = "dspy_ragx"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+  "dspy-ai",
+  "fastapi",
+  "uvicorn[standard]",
+  "numpy",
+  "faiss-cpu",
+  "sentence-transformers",
+  "pymupdf",
+  "pdfplumber",
+  "camelot-py[cv]",
+  "opencv-python-headless",
+  "pytesseract",
+  "pillow",
+  "pydantic>=2"
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "mypy"]
+
+[tool.uv]
+default-groups = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

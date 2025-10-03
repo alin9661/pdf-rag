@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Generic Facts Extraction",
+  "description": "Schema for extracting generic facts and information from documents",
+  "type": "object",
+  "properties": {
+    "facts": {
+      "type": "array",
+      "description": "List of extracted facts or key points",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "source": {
+      "type": "string",
+      "description": "Source document or section reference"
+    },
+    "topic": {
+      "type": "string",
+      "description": "Main topic or subject area"
+    },
+    "confidence": {
+      "type": "string",
+      "description": "Confidence level (high/medium/low)",
+      "enum": ["high", "medium", "low"]
+    },
+    "entities": {
+      "type": "array",
+      "description": "Named entities mentioned (people, organizations, locations)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["person", "organization", "location", "date", "other"]
+          }
+        },
+        "required": ["name", "type"]
+      }
+    },
+    "dates": {
+      "type": "array",
+      "description": "Important dates mentioned",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": ["facts"]
+}

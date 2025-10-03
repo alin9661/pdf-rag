@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Research Paper Metadata",
+  "description": "Schema for extracting research paper metadata from PDFs",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Full title of the research paper"
+    },
+    "authors": {
+      "type": "array",
+      "description": "List of author names",
+      "items": {
+        "type": "string"
+      }
+    },
+    "published": {
+      "type": "string",
+      "description": "Publication date (YYYY-MM-DD format)",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "abstract": {
+      "type": "string",
+      "description": "Paper abstract or summary"
+    },
+    "keywords": {
+      "type": "array",
+      "description": "List of keywords or topics",
+      "items": {
+        "type": "string"
+      }
+    },
+    "doi": {
+      "type": "string",
+      "description": "Digital Object Identifier"
+    },
+    "journal": {
+      "type": "string",
+      "description": "Journal or conference name"
+    },
+    "volume": {
+      "type": "string",
+      "description": "Volume number"
+    },
+    "pages": {
+      "type": "string",
+      "description": "Page range (e.g., '123-145')"
+    }
+  },
+  "required": ["title", "authors", "published"]
+}
