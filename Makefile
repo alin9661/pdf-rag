@@ -99,7 +99,7 @@ docker-up:
 	@echo "Starting Docker services..."
 	@if [ ! -f .env ]; then \
 		echo "⚠️  Warning: .env file not found. Copying from .env.docker..."; \
-		cp .env.docker .env; \
+		cp .env.example .env; \
 		echo "⚠️  Please edit .env and add your OPENAI_API_KEY"; \
 		exit 1; \
 	fi
@@ -123,7 +123,7 @@ docker-dev:
 	@echo "Starting development mode with hot reload..."
 	@if [ ! -f .env ]; then \
 		echo "⚠️  Warning: .env file not found. Copying from .env.docker..."; \
-		cp .env.docker .env; \
+		cp .env.example .env; \
 		echo "⚠️  Please edit .env and add your OPENAI_API_KEY"; \
 		exit 1; \
 	fi
@@ -133,7 +133,7 @@ docker-prod:
 	@echo "Starting production mode with Nginx..."
 	@if [ ! -f .env ]; then \
 		echo "⚠️  Warning: .env file not found. Copying from .env.docker..."; \
-		cp .env.docker .env; \
+		cp .env.example .env; \
 		echo "⚠️  Please edit .env and add your OPENAI_API_KEY"; \
 		exit 1; \
 	fi
@@ -148,7 +148,7 @@ docker-mlflow:
 	@echo "Starting services with MLFlow tracking..."
 	@if [ ! -f .env ]; then \
 		echo "⚠️  Warning: .env file not found. Copying from .env.docker..."; \
-		cp .env.docker .env; \
+		cp .env.example .env; \
 		echo "⚠️  Please edit .env and add your OPENAI_API_KEY"; \
 		exit 1; \
 	fi
@@ -165,7 +165,7 @@ docker-full:
 	@echo "Starting all services (API + Nginx + Redis + Monitoring + MLFlow)..."
 	@if [ ! -f .env ]; then \
 		echo "⚠️  Warning: .env file not found. Copying from .env.docker..."; \
-		cp .env.docker .env; \
+		cp .env.example .env; \
 		echo "⚠️  Please edit .env and add your OPENAI_API_KEY"; \
 		exit 1; \
 	fi
