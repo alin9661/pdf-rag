@@ -19,10 +19,37 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "mypy"]
+dev = [
+  "pytest",
+  "mypy",
+  "black",
+  "ruff",
+  "pre-commit"
+]
+
+[project.scripts]
+serve = "dspy_ragx.cli:serve"
+dev = "dspy_ragx.cli:dev"
 
 [tool.uv]
 default-groups = []
+
+[tool.black]
+line-length = 100
+target-version = ['py310']
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+select = ["E", "F", "W", "C90", "I", "N", "UP", "B", "A", "C4", "EM", "ICN", "PIE", "T20", "RET", "SIM", "ARG", "PTH", "ERA", "PD", "PGH", "PL", "TRY", "FLY", "PERF", "RUF"]
+ignore = ["E501", "B008", "RUF012"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
 
 [build-system]
 requires = ["hatchling"]

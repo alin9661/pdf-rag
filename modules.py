@@ -1,5 +1,9 @@
 """DSPy Signatures and Predictors for RAG and extraction."""
 import dspy
+from dspy.adapters import JSONAdapter
+
+# JSON adapter for strict JSON extraction
+json_adapter = JSONAdapter()
 
 
 class RAGSig(dspy.Signature):

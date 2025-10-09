@@ -10,7 +10,7 @@ def _get_model() -> SentenceTransformer:
     """Lazy load the embedding model."""
     global _model
     if _model is None:
-        _model = SentenceTransformer(EMBEDDING_MODEL)
+        _model = SentenceTransformer(EMBEDDING_MODEL, trust_remote_code=True)
     return _model
 
 

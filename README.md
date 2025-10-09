@@ -28,25 +28,37 @@ Query → Retrieve (top-k) → DSPy ReAct Agent
 Answer (RAG) + Judge → Extract (JSON) → API Response
 ```
 
-## Installation
+## Quick Start
 
-### Option 1: Docker (Recommended)
+### Prerequisites
+- Python 3.10+
+- [uv](https://docs.astral.sh/uv/) package manager
+- OpenAI API key
 
-The fastest way to get started:
-
+### Setup
 ```bash
-# Copy environment file
-cp .env.docker .env
+# 1. Setup development environment
+python scripts.py setup
 
-# Edit .env and add your OPENAI_API_KEY
+# 2. Copy environment file and add your OpenAI API key
+cp .env.example .env
+# Edit .env and add: OPENAI_API_KEY=sk-your-key-here
 
-# Start with Docker Compose
-make docker-up
-# or
-docker-compose up -d --build
+# 3. Start the server
+python scripts.py serve
 ```
 
-See [QUICKSTART-DOCKER.md](QUICKSTART-DOCKER.md) for 5-minute setup guide or [DOCKER.md](DOCKER.md) for detailed Docker documentation.
+The API will be available at `http://localhost:8000` with interactive docs at `/docs`.
+
+### Docker Deployment
+```bash
+# Setup environment
+cp .env.example .env
+# Edit .env and add your OPENAI_API_KEY
+
+# Start services
+python scripts.py docker-up
+```
 
 ### Option 2: Local Installation
 

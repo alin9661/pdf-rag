@@ -1,7 +1,7 @@
 """Multi-agent ReAct orchestration using DSPy."""
 import dspy
 from typing import Callable, List
-from adapters import json_adapter
+from modules import json_adapter
 from modules import Answerer, Extractor, Judge
 from config import REACT_MAX_ITERS
 import json
@@ -16,19 +16,17 @@ class OrchestrateSig(dspy.Signature):
     citations: list[str] = dspy.OutputField(desc="Source citations")
 
 
-def make_agent(retrieve_fn: Callable, read_fn: Callable = None):
+def make_agent(retrieve_fn: Callable):
     """
     Create a ReAct agent with search, answer, and extract tools.
-    
+
     Args:
         retrieve_fn: Function that takes (query, k) and returns (text_snips, table_csvs, ids)
-        read_fn: Optional function to read specific document by ID (reserved for future use)
-        
+
     Returns:
         DSPy ReAct agent
     """
     
-    @dspy.tool
     def search(query: str, k: int = 6) -> dict:
         """
         Search the document corpus for relevant content.
@@ -48,7 +46,6 @@ def make_agent(retrieve_fn: Callable, read_fn: Callable = None):
             "count": len(snips) + len(tables)
         }
     
-    @dspy.tool
     def answer(question: str, snips: list[str], tables: list[str], ids: list[str]) -> dict:
         """
         Generate an answer based on retrieved context.
@@ -86,7 +83,6 @@ def make_agent(retrieve_fn: Callable, read_fn: Callable = None):
             "judge_reasoning": getattr(judge_result, 'reasoning', '')
         }
     
-    @dspy.tool
     def extract(schema_hint: str, snips: list[str], tables: list[str]) -> dict:
         """
         Extract structured data according to schema.

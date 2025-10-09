@@ -1,8 +1,12 @@
 """FastAPI application for DSPy RAG+Extract system."""
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from typing import List, Optional, Dict, Any
 import json
+import logging
+import time
 from pathlib import Path
 
 # Import core modules
@@ -11,6 +15,7 @@ from retrieval import Corpus
 from agent import AgentWrapper
 import dspy_setup  # Initialize DSPy configuration
 from config import DEFAULT_TOP_K
+from logging_config import setup_logging
 
 # Import MLFlow tracking
 from mlflow_tracking import (
@@ -20,12 +25,47 @@ from mlflow_tracking import (
     MLFLOW_ENABLE_TRACKING
 )
 
+# Setup logging
+logger = setup_logging()
+
 # Initialize FastAPI app
 app = FastAPI(
     title="DSPy RAG+Extract",
     description="Production-ready RAG system with PDF ingestion, retrieval, and structured extraction",
     version="0.1.0"
 )
+
+# Add CORS middleware for production
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Configure properly for production
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Add request logging middleware
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start_time = time.time()
+    response = await call_next(request)
+    process_time = time.time() - start_time
+
+    logger.info(
+        f"{request.method} {request.url.path} - "
+        f"Status: {response.status_code} - "
+        f"Time: {process_time:.3f}s"
+    )
+    return response
+
+# Global exception handler
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logger.error(f"Global exception: {str(exc)}", exc_info=True)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error", "type": "internal_error"}
+    )
 
 # Global state
 CORPUS = Corpus()
@@ -75,6 +115,8 @@ class HealthResponse(BaseModel):
     status: str
     corpus_size: int
     agent_ready: bool
+    mlflow_enabled: bool
+    version: str
 
 
 # Startup event
@@ -86,11 +128,7 @@ async def startup_event():
     def _retrieve(q: str, k: int):
         """Retrieval bridge function."""
         return CORPUS.search(q, k)
-    
-    def _read(id_: str):
-        """Read function (reserved for future use)."""
-        return id_
-    
+
     AGENT = AgentWrapper(_retrieve)
     print("✓ DSPy RAG+Extract system initialized")
 
@@ -102,8 +140,24 @@ async def health_check():
     return HealthResponse(
         status="ok",
         corpus_size=CORPUS.size(),
-        agent_ready=AGENT is not None
+        agent_ready=AGENT is not None,
+        mlflow_enabled=MLFLOW_ENABLE_TRACKING,
+        version="0.1.0"
     )
+
+@app.get("/health")
+async def health():
+    """Kubernetes-style health check."""
+    if AGENT is None:
+        raise HTTPException(status_code=503, detail="Agent not initialized")
+    return {"status": "healthy"}
+
+@app.get("/ready")
+async def readiness():
+    """Kubernetes-style readiness check."""
+    if AGENT is None or CORPUS.size() == 0:
+        raise HTTPException(status_code=503, detail="Service not ready")
+    return {"status": "ready"}
 
 
 @app.get("/mlflow/status")
